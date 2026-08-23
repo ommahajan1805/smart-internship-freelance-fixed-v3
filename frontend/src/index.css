@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* Tailwind v4 defaults dark: to prefers-color-scheme; this restores the
+   class-based toggle (.dark on <html>) that state/theme.jsx controls. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Smart Hub design tokens. Two brand colors, defined once here:
+   - `brand`  — deep navy, used for the logo mark and hero/identity surfaces.
+   - `accent` — vibrant blue-violet, used for buttons, links, focus rings,
+     active nav state, and other interactive highlights across the app.
+   Semantic status colors (success/warning/error/info) intentionally reuse
+   Tailwind's built-in emerald/amber/rose/sky scales rather than new tokens,
+   since those are already used consistently for score severity, deadlines,
+   and inline validation throughout the app. */
+@theme {
+  --color-brand-50: #eef2f9;
+  --color-brand-100: #dbe4f0;
+  --color-brand-200: #b3c5de;
+  --color-brand-300: #7f9dc7;
+  --color-brand-400: #4d6fa3;
+  --color-brand-500: #2c4a7c;
+  --color-brand-600: #1c355f;
+  --color-brand-700: #16294a;
+  --color-brand-800: #101d36;
+  --color-brand-900: #0b1424;
+  --color-brand-950: #060c17;
+
+  --color-accent-50: #eef2ff;
+  --color-accent-100: #e0e7ff;
+  --color-accent-200: #c7d2fe;
+  --color-accent-300: #a5b4fc;
+  --color-accent-400: #818cf8;
+  --color-accent-500: #6366f1;
+  --color-accent-600: #4f46e5;
+  --color-accent-700: #4338ca;
+  --color-accent-800: #3730a3;
+  --color-accent-900: #312e81;
+  --color-accent-950: #1e1b4b;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: #f8fafc;
+}
+
+.dark body {
+  background: #09090b;
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
+  <defs>
+    <linearGradient id="sh-badge" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1c355f" />
+      <stop offset="1" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <rect width="40" height="40" rx="9" fill="url(#sh-badge)" />
+  <path
+    d="M10.5 25.5 17 19l5 4 7.5-9"
+    stroke="white"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    opacity="0.95"
+  />
+  <path d="M24.5 12.5H29.5V17.5" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="10.5" cy="25.5" r="2.3" fill="white" />
+  <circle cx="17" cy="19" r="2.3" fill="white" />
+  <circle cx="22" cy="23" r="2.3" fill="#a5b4fc" />
+</svg>
