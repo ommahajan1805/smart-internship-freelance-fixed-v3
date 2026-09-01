@@ -30,7 +30,6 @@ export default function Footer() {
             <ul className="mt-2 space-y-1 text-sm text-slate-600 dark:text-slate-400">
               <li>React + Tailwind</li>
               <li>Node/Express + MongoDB</li>
-              <li>Claude AI</li>
             </ul>
           </div>
         </div>

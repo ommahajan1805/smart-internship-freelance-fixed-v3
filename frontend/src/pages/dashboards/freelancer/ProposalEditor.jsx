@@ -10,7 +10,7 @@ function MatchPanel({ match }) {
   const tone =
     match.matchPercent >= 70 ? "text-emerald-500" : match.matchPercent >= 40 ? "text-amber-500" : "text-rose-500";
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
       <div className="flex items-center gap-3">
         <div className={`text-2xl font-extrabold ${tone}`}>{match.matchPercent ?? "—"}%</div>
         <div className="text-sm font-semibold text-slate-600 dark:text-slate-400">Match</div>
@@ -211,7 +211,7 @@ export default function ProposalEditor() {
       ) : null}
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_320px]">
-        <form onSubmit={submit} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+        <form onSubmit={submit} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Bid amount (₹)">
               <Input type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} required disabled={locked} />

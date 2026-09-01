@@ -17,6 +17,7 @@ import StudentProjects from "./student/Projects";
 import StudentNotifications from "./student/Notifications";
 import StudentChat from "./student/Chat";
 import Settings from "./student/Settings";
+import StudentAssessments from "./student/Assessments";
 
 export default function FreelancerDashboard() {
   return (
@@ -34,6 +35,7 @@ export default function FreelancerDashboard() {
               { to: "/freelancer/portfolio", label: "Portfolio" },
               { to: "/freelancer/earnings", label: "Earnings" },
               { to: "/freelancer/skill-gap", label: "Skills" },
+              { to: "/freelancer/assessments", label: "Quizzes" },
               { to: "/freelancer/profile", label: "Profile" },
               { to: "/freelancer/resumes", label: "Resumes" },
               { to: "/freelancer/ats-checker", label: "ATS Checker" },
@@ -73,6 +75,7 @@ export default function FreelancerDashboard() {
             </ProGate>
           }
         />
+        <Route path="assessments" element={<StudentAssessments />} />
         <Route path="chat" element={<StudentChat />} />
         <Route path="notifications" element={<StudentNotifications />} />
         <Route path="settings" element={<Settings />} />

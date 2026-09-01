@@ -97,7 +97,7 @@ function BulletEditor({ bullets, onChange }) {
 
 function SectionShell({ title, onMoveUp, onMoveDown, canUp, canDown, children }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
       <div className="flex items-center justify-between">
         <div className="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{title}</div>
         <ReorderButtons onUp={onMoveUp} onDown={onMoveDown} canUp={canUp} canDown={canDown} />
@@ -583,7 +583,7 @@ export default function ResumeEditor() {
 
       <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_380px]">
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
             <div className="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Contact</div>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
               <Field label="Name"><Input value={resume.contact.name} onChange={(e) => setContact("name", e.target.value)} /></Field>

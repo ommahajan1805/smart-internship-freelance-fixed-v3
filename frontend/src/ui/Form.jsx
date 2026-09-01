@@ -43,7 +43,7 @@ export function PrimaryButton({ children, ...props }) {
     <button
       {...props}
       className={
-        "rounded-xl bg-accent-600 px-3 py-2 text-sm font-semibold text-white shadow-sm shadow-accent-600/20 transition hover:bg-accent-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-accent-500 dark:hover:bg-accent-400 " +
+        "rounded-xl bg-gradient-to-b from-accent-500 to-accent-600 px-3 py-2 text-sm font-semibold text-white shadow-md shadow-accent-600/25 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-accent-600/35 active:translate-y-0 active:shadow-sm disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-60 disabled:shadow-none dark:from-accent-400 dark:to-accent-500 " +
         (props.className || "")
       }
     >
@@ -57,7 +57,7 @@ export function SecondaryButton({ children, ...props }) {
     <button
       {...props}
       className={
-        "rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-accent-200 hover:bg-accent-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:border-accent-900/50 dark:hover:bg-accent-950/30 " +
+        "rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-accent-200 hover:bg-accent-50 hover:shadow-md active:translate-y-0 disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-60 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:border-accent-900/50 dark:hover:bg-accent-950/30 " +
         (props.className || "")
       }
     >

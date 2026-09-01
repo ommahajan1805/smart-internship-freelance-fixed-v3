@@ -13,6 +13,7 @@ const { requireAuth, requireRole, requirePro } = require("../middleware/auth");
 const { complete, chat } = require("../services/aiProvider");
 const { formatProfileContext, SAFETY_RULES } = require("../utils/aiContext");
 const { computeSkillGap, matchPercentFor } = require("../utils/skillGap");
+const { pickOpeningQuestion, pickNextQuestion } = require("../utils/interviewQuestions");
 const { COMMON_SKILLS, COMMON_SKILLS_LOWER } = require("../utils/skillsTaxonomy");
 
 const router = express.Router();
@@ -101,8 +102,24 @@ router.post("/mock-interview/start", async (req, res, next) => {
       parsed.data.targetRole ? ` for the role "${parsed.data.targetRole}"` : ""
     }. What you know about the candidate:\n${formatProfileContext(user)}\n\nOpen with a brief one-sentence welcome, then ask your first question. Do not give feedback yet — this is the first question.`;
 
-    const reply = await complete({ system: INTERVIEW_SYSTEM, prompt, maxTokens: 500 });
-    const assistantMsg = await MockInterviewMessage.create({ userId: req.user.id, role: "assistant", text: reply });
+    let reply;
+    let source = "ai";
+    try {
+      reply = await complete({ system: INTERVIEW_SYSTEM, prompt, maxTokens: 500 });
+    } catch (aiError) {
+      // AI provider is down/rate-limited/misconfigured — fall back to the
+      // built-in question bank so the interview still starts.
+      source = "bank";
+      const question = pickOpeningQuestion(parsed.data.targetRole);
+      reply = `Welcome — let's get started.${
+        aiError?.code === "AI_NOT_CONFIGURED"
+          ? ""
+          : " (AI feedback is temporarily unavailable, so we're using a practice question bank for now.)"
+      }
+
+${question}`;
+    }
+    const assistantMsg = await MockInterviewMessage.create({ userId: req.user.id, role: "assistant", text: reply, source });
 
     res.status(201).json({ assistantMessage: assistantMsg });
   } catch (e) {
@@ -125,11 +142,36 @@ router.post("/mock-interview", async (req, res, next) => {
     }
     history.reverse();
 
-    const messages = [...history.map((m) => ({ role: m.role, content: m.text })), { role: "user", content: parsed.data.answer }];
-    const reply = await chat({ system: INTERVIEW_SYSTEM, messages, maxTokens: 500 });
-
     const userMsg = await MockInterviewMessage.create({ userId: req.user.id, role: "user", text: parsed.data.answer });
-    const assistantMsg = await MockInterviewMessage.create({ userId: req.user.id, role: "assistant", text: reply });
+
+    const wasBankMode = history[history.length - 1]?.source === "bank";
+    let reply;
+    let source = "ai";
+    if (wasBankMode) {
+      // Stay in question-bank mode for the rest of this session once we've
+      // fallen back to it, rather than bouncing between AI and canned
+      // questions mid-interview.
+      source = "bank";
+      const askedQuestions = history.filter((m) => m.role === "assistant").map((m) => m.text);
+      const next = pickNextQuestion(undefined, askedQuestions);
+      reply = `Thanks for that answer. Here's a general tip: structure answers like this with a brief Situation, the Task, the Action you took, and the Result (the STAR format) — it keeps answers concrete and easy to follow.
+
+Next question: ${next}`;
+    } else {
+      const messages = [...history.map((m) => ({ role: m.role, content: m.text })), { role: "user", content: parsed.data.answer }];
+      try {
+        reply = await chat({ system: INTERVIEW_SYSTEM, messages, maxTokens: 500 });
+      } catch (aiError) {
+        source = "bank";
+        const askedQuestions = history.filter((m) => m.role === "assistant").map((m) => m.text);
+        const next = pickNextQuestion(undefined, askedQuestions);
+        reply = `(AI feedback is temporarily unavailable, so we're switching to a practice question bank.)
+
+Next question: ${next}`;
+      }
+    }
+
+    const assistantMsg = await MockInterviewMessage.create({ userId: req.user.id, role: "assistant", text: reply, source });
 
     res.status(201).json({ userMessage: userMsg, assistantMessage: assistantMsg });
   } catch (e) {

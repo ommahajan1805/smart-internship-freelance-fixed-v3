@@ -5,7 +5,7 @@ const AtsReport = require("../models/AtsReport");
 const Resume = require("../models/Resume");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { extractResumeText } = require("../utils/extractResumeText");
-const { analyzeResume } = require("../utils/atsAnalyze");
+const { analyzeResumeAgainstJob } = require("../ats");
 
 const router = express.Router();
 
@@ -14,13 +14,15 @@ router.use(requireAuth, requireRole(["student", "freelancer"]));
 const ALLOWED_MIME = new Set([
   "application/pdf",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "text/plain",
 ]);
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 5 },
   fileFilter(req, file, cb) {
-    if (ALLOWED_MIME.has(file.mimetype) || file.originalname.toLowerCase().endsWith(".docx")) {
+    const name = file.originalname.toLowerCase();
+    if (ALLOWED_MIME.has(file.mimetype) || name.endsWith(".docx") || name.endsWith(".txt")) {
       return cb(null, true);
     }
     cb(new Error("UNSUPPORTED_FILE_TYPE"));
@@ -72,7 +74,7 @@ router.post("/analyze", (req, res, next) => {
   upload.single("resume")(req, res, (err) => {
     if (err) {
       if (err.message === "UNSUPPORTED_FILE_TYPE") {
-        return res.status(400).json({ error: "UNSUPPORTED_FILE_TYPE", message: "Upload a PDF or DOCX resume." });
+        return res.status(400).json({ error: "UNSUPPORTED_FILE_TYPE", message: "Upload a PDF, DOCX, or TXT resume." });
       }
       if (err.code === "LIMIT_FILE_SIZE") {
         return res.status(400).json({ error: "FILE_TOO_LARGE", message: "Resume file must be 5MB or smaller." });
@@ -97,7 +99,7 @@ router.post("/analyze", (req, res, next) => {
     } catch {
       return res.status(400).json({
         error: "UNREADABLE_FILE",
-        message: "Couldn't read this file — it may be corrupted, password-protected, or not a valid PDF/DOCX.",
+        message: "Couldn't read this file — it may be corrupted, password-protected, or not a valid PDF/DOCX/TXT.",
       });
     }
     if (!resumeText || !resumeText.trim()) {
@@ -107,7 +109,7 @@ router.post("/analyze", (req, res, next) => {
       });
     }
 
-    const analysis = analyzeResume({
+    const analysis = analyzeResumeAgainstJob({
       resumeText,
       jobDescriptionText: parsed.data.jobDescription,
       jobTitle: parsed.data.jobTitle || "",
@@ -154,7 +156,13 @@ router.post("/reports/:id/apply", async (req, res, next) => {
     if (!resume) return res.status(404).json({ error: "RESUME_NOT_FOUND" });
     if (String(resume.studentId) !== req.user.id) return res.status(403).json({ error: "FORBIDDEN" });
 
-    const requested = parsed.data.addSkills?.length ? parsed.data.addSkills : report.skillsMatch?.missing || [];
+    const missingSkillLabels = [
+      ...(report.requiredSkills?.matches || []),
+      ...(report.preferredSkills?.matches || []),
+    ]
+      .filter((m) => m.status === "missing")
+      .map((m) => m.label);
+    const requested = parsed.data.addSkills?.length ? parsed.data.addSkills : missingSkillLabels;
     const existing = new Set((resume.skills || []).map((s) => s.toLowerCase()));
     for (const skill of requested) {
       if (!existing.has(skill.toLowerCase())) {

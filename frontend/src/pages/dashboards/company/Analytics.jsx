@@ -19,7 +19,7 @@ function FunnelBar({ label, value, max }) {
 
 function StatCard({ label, value, hint }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
       <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</div>
       <div className="mt-1 text-2xl font-bold">{value}</div>
       {hint ? <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">{hint}</div> : null}
@@ -82,7 +82,7 @@ export default function Analytics() {
         <StatCard label="Hire rate" value={`${hireRate}%`} hint="of all applicants" />
       </div>
 
-      <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+      <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
         <div className="text-sm font-semibold text-slate-500 dark:text-slate-400">Hiring funnel</div>
         <div className="mt-4 space-y-4">
           {funnel.map((f) => (
@@ -91,7 +91,7 @@ export default function Analytics() {
         </div>
       </div>
 
-      <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+      <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
         <div className="text-sm font-semibold text-slate-500 dark:text-slate-400">Applications per opportunity</div>
         {data.opportunityPerformance.length === 0 ? (
           <div className="mt-3">

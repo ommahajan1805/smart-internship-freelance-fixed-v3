@@ -35,9 +35,15 @@ describe("extractResumeText", () => {
     expect(text).toContain("jane@example.com");
   });
 
+  it("extracts text from a plain .txt resume", async () => {
+    const text = await extractResumeText({ mimetype: "text/plain", originalname: "resume.txt", buffer: Buffer.from("Jane Doe\njane@example.com") });
+    expect(text).toContain("Jane Doe");
+    expect(text).toContain("jane@example.com");
+  });
+
   it("rejects an unsupported file type", async () => {
     await expect(
-      extractResumeText({ mimetype: "text/plain", originalname: "notes.txt", buffer: Buffer.from("hi") })
+      extractResumeText({ mimetype: "application/zip", originalname: "notes.zip", buffer: Buffer.from("hi") })
     ).rejects.toThrow();
   });
 

@@ -139,7 +139,7 @@ export default function Portfolio() {
       {error ? <div className="mt-4"><Alert tone="error">{error}</Alert></div> : null}
 
       {showForm ? (
-        <form onSubmit={save} className="mt-4 space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+        <form onSubmit={save} className="mt-4 space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Title">
               <Input value={form.title} onChange={(e) => set("title", e.target.value)} required />

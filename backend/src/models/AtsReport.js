@@ -1,27 +1,10 @@
 const mongoose = require('mongoose');
 const { Schema } = mongoose;
 
-const matchResultSchema = new Schema(
-  {
-    matched: { type: [String], default: [] },
-    missing: { type: [String], default: [] },
-    matchPercent: { type: Number, default: 0 },
-  },
-  { _id: false }
-);
-
-const suggestionSchema = new Schema(
-  {
-    type: { type: String, required: true },
-    category: { type: String, default: '' },
-    severity: { type: String, default: '' },
-    message: { type: String, required: true },
-    before: { type: String, default: '' },
-    after: { type: String, default: '' },
-  },
-  { _id: false }
-);
-
+// Every nested shape below is owned by backend/src/ats/index.js
+// (analyzeResumeAgainstJob's return value). Kept as Mixed here rather
+// than duplicated as rigid sub-schemas, matching how this model already
+// treated flexible analyzer output before this v2 analyzer existed.
 const atsReportSchema = new Schema(
   {
     studentId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
@@ -31,24 +14,30 @@ const atsReportSchema = new Schema(
     jobTitle: { type: String, default: '' },
     jobDescriptionText: { type: String, required: true },
     resumeText: { type: String, required: true },
+
     atsScore: { type: Number, required: true },
-    // Six named category scores (keyword/skills/experience/structure/
-    // achievement/readability) — shape is owned by utils/atsAnalyze.js, kept
-    // as Mixed here rather than duplicated as a rigid sub-schema.
-    categories: { type: Schema.Types.Mixed, default: () => ({}) },
-    keywordMatch: { type: matchResultSchema, default: () => ({}) },
-    skillsMatch: { type: matchResultSchema, default: () => ({}) },
-    experienceMatch: {
-      resumeYearsFound: { type: Number, default: null },
-      jdYearsRequired: { type: Number, default: null },
-      note: { type: String, default: '' },
-    },
-    titleAlignment: { type: Schema.Types.Mixed, default: () => ({}) },
+    scoreLabel: { type: String, default: '' },
+    scoreExplanation: { type: String, default: '' },
+    categoryScores: { type: Schema.Types.Mixed, default: () => ({}) },
+    weights: { type: Schema.Types.Mixed, default: () => ({}) },
+
+    resumeData: { type: Schema.Types.Mixed, default: () => ({}) },
+    jobDescriptionData: { type: Schema.Types.Mixed, default: () => ({}) },
+
+    requiredSkills: { type: Schema.Types.Mixed, default: () => ({}) },
+    preferredSkills: { type: Schema.Types.Mixed, default: () => ({}) },
+
+    experienceMatch: { type: Schema.Types.Mixed, default: () => ({}) },
+    responsibilityMatch: { type: Schema.Types.Mixed, default: () => ({}) },
+    formatAnalysis: { type: Schema.Types.Mixed, default: () => ({}) },
+    missingSections: { type: [String], default: [] },
     achievementQuality: { type: Schema.Types.Mixed, default: () => ({}) },
-    sectionsDetected: { type: [String], default: [] },
-    formattingWarnings: { type: [String], default: [] },
-    suggestions: { type: [suggestionSchema], default: [] },
-    fixTheseFirst: { type: [suggestionSchema], default: [] },
+    weakVerbsFound: { type: [String], default: [] },
+    redFlags: { type: [Schema.Types.Mixed], default: [] },
+    recommendations: { type: [Schema.Types.Mixed], default: [] },
+    fixTheseFirst: { type: [Schema.Types.Mixed], default: [] },
+    potentialImprovement: { type: Schema.Types.Mixed, default: () => ({}) },
+    disclaimer: { type: String, default: '' },
   },
   { timestamps: true }
 );

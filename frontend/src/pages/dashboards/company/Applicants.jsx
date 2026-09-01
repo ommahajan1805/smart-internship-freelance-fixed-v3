@@ -360,7 +360,7 @@ export default function CompanyApplicants() {
       {error ? <div className="mt-4"><Alert tone="error">{error}</Alert></div> : null}
 
       <div className="mt-5 grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
           <div className="text-sm font-semibold text-slate-500 dark:text-slate-400">Internship applicants</div>
           <select
             value={selectedInternshipId}
@@ -408,7 +408,7 @@ export default function CompanyApplicants() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
           <div className="text-sm font-semibold text-slate-500 dark:text-slate-400">Project proposals</div>
           <select
             value={selectedProjectId}

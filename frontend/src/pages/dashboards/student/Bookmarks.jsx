@@ -76,7 +76,7 @@ export default function StudentBookmarks() {
           <Alert>No saved items yet. Use “Save” on listings to bookmark.</Alert>
         ) : (
           saved.map(({ kind, item }) => (
-            <div key={item._id} className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+            <div key={item._id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="truncate text-base font-bold">{item.title}</div>

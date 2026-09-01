@@ -6,7 +6,7 @@ import { useAuth } from "../../../state/auth";
 
 function StatCard({ label, value, hint }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
       <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</div>
       <div className="mt-1 text-2xl font-bold">{value}</div>
       {hint ? <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">{hint}</div> : null}
@@ -29,7 +29,7 @@ function QuickAction({ to, label, icon }) {
       to={to}
       className="group flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-accent-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-950 dark:hover:border-accent-800"
     >
-      <div className="grid h-10 w-10 place-items-center rounded-xl bg-accent-600 text-white shadow-sm shadow-accent-600/20">
+      <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-accent-500 to-accent-600 text-white shadow-sm shadow-accent-600/30 transition group-hover:scale-110">
         <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
           <path d={icon} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -155,7 +155,7 @@ export default function Dashboard() {
         ))}
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-[auto_1fr] md:items-center rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+      <div className="mt-4 grid gap-4 md:grid-cols-[auto_1fr] md:items-center rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
         <ProgressRing percent={data.profileCompletion.percent} />
         <div>
           <div className="font-bold">Profile completion</div>
@@ -195,7 +195,7 @@ export default function Dashboard() {
 
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         {user?.role === "student" ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
             <div className="text-sm font-semibold text-slate-500 dark:text-slate-400">Top internship matches</div>
             <div className="mt-3 space-y-2">
               {data.recommendedInternships.length === 0 ? (
@@ -212,7 +212,7 @@ export default function Dashboard() {
           </div>
         ) : null}
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
           <div className="text-sm font-semibold text-slate-500 dark:text-slate-400">Top project matches</div>
           <div className="mt-3 space-y-2">
             {data.recommendedProjects.length === 0 ? (

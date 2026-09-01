@@ -29,7 +29,10 @@ async function extractResumeText(file) {
     const result = await mammoth.extractRawText({ buffer: file.buffer });
     return cleanExtractedText(result.value);
   }
-  const err = new Error("Unsupported file type. Upload a PDF or DOCX resume.");
+  if (file.mimetype === "text/plain" || file.originalname.toLowerCase().endsWith(".txt")) {
+    return cleanExtractedText(file.buffer.toString("utf8"));
+  }
+  const err = new Error("Unsupported file type. Upload a PDF, DOCX, or TXT resume.");
   err.statusCode = 400;
   err.code = "UNSUPPORTED_FILE_TYPE";
   throw err;

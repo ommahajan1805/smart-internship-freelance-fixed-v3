@@ -369,7 +369,7 @@ function CoverLetterTab() {
       <div>
         <AiFeedback error={error} />
         {result ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
             <div className="mb-2 flex justify-end"><CopyButton text={result} /></div>
             <div className="whitespace-pre-wrap text-sm text-slate-800 dark:text-slate-200">{result}</div>
           </div>
@@ -429,7 +429,7 @@ function RoadmapTab() {
                 </div>
               </div>
             ) : null}
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
               <div className="mb-2 flex justify-end"><CopyButton text={result.roadmap} /></div>
               <div className="whitespace-pre-wrap text-sm text-slate-800 dark:text-slate-200">{result.roadmap}</div>
             </div>
@@ -475,7 +475,7 @@ function LinkedInTab() {
       <div>
         <AiFeedback error={error} />
         {result ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
             <div className="mb-2 flex justify-end"><CopyButton text={result} /></div>
             <div className="whitespace-pre-wrap text-sm text-slate-800 dark:text-slate-200">{result}</div>
           </div>

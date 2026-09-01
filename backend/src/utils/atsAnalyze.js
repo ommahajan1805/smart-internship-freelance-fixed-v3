@@ -51,6 +51,31 @@ function significantWords(text) {
   return tokenize(text).filter((w) => w.length >= 3 && !STOPWORDS.has(w));
 }
 
+// Lightweight suffix-stripping stemmer. Not linguistically exhaustive, but
+// collapses the common cases that were previously causing false negatives
+// in keyword/skill matching (plurals, -ing, -ed) so "manage" on a resume
+// still counts as a match for a job description that says "managing" or
+// "managed", etc.
+function stem(word) {
+  let w = String(word || "");
+  if (w.length > 6 && w.endsWith("ies")) w = w.slice(0, -3) + "y";
+  else if (w.length > 5 && w.endsWith("ied")) w = w.slice(0, -3) + "y";
+  else if (w.length > 5 && (w.endsWith("ing") || w.endsWith("ers") || w.endsWith("ors"))) w = w.slice(0, -3);
+  else if (w.length > 4 && (w.endsWith("ed") || w.endsWith("es") || w.endsWith("er") || w.endsWith("or"))) w = w.slice(0, -2);
+  else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us") && !w.endsWith("is")) w = w.slice(0, -1);
+
+  // Normalize a trailing "e" too, so a base form like "manage" and a
+  // suffix-stripped conjugation like "managing" -> "manag" land on the same
+  // stem instead of missing each other by one silent letter.
+  if (w.length > 4 && w.endsWith("e") && !w.endsWith("ee")) w = w.slice(0, -1);
+
+  return w;
+}
+
+function stemSet(tokens) {
+  return new Set(Array.from(tokens, stem));
+}
+
 function extractKeywords(jobDescriptionText, limit = 25) {
   const words = significantWords(jobDescriptionText);
   const freq = new Map();
@@ -61,12 +86,18 @@ function extractKeywords(jobDescriptionText, limit = 25) {
     .map(([w]) => w);
 }
 
-function matchAgainstResume(candidates, resumeTokenSet) {
+function matchAgainstResume(candidates, resumeTokenSet, resumeStemSet) {
   const matched = [];
   const missing = [];
   for (const c of candidates) {
     const tokens = tokenize(c);
-    const hit = tokens.length > 0 && tokens.every((t) => resumeTokenSet.has(t));
+    // A candidate phrase counts as present if every one of its words
+    // appears in the resume either verbatim or in stemmed form — this is
+    // what lets "manages"/"managing"/"managed" on a resume satisfy a job
+    // description that says "manage", and vice versa.
+    const hit =
+      tokens.length > 0 &&
+      tokens.every((t) => resumeTokenSet.has(t) || (resumeStemSet && resumeStemSet.has(stem(t))));
     (hit ? matched : missing).push(c);
   }
   const total = candidates.length;
@@ -170,6 +201,8 @@ function detectBulletLines(resumeText) {
     .map((l) => l.replace(BULLET_PREFIX_RE, "").trim());
 }
 
+const ACTION_VERBS_STEMMED = stemSet(ACTION_VERBS);
+
 function analyzeAchievementQuality(resumeText) {
   const bulletLines = detectBulletLines(resumeText);
   if (!bulletLines.length) {
@@ -186,7 +219,10 @@ function analyzeAchievementQuality(resumeText) {
   const weakExamples = [];
   for (const line of bulletLines) {
     const firstWord = line.split(/\s+/)[0]?.toLowerCase().replace(/[^a-z]/g, "");
-    const hasVerb = ACTION_VERBS.has(firstWord);
+    // Accept the base form ("led") as well as conjugated forms the stemmer
+    // reduces to the same root ("leading", "leads") — previously only the
+    // exact base verb counted, which undercounted a lot of real bullets.
+    const hasVerb = ACTION_VERBS.has(firstWord) || (firstWord && ACTION_VERBS_STEMMED.has(stem(firstWord)));
     const hasNumber = /\d/.test(line);
     if (hasVerb && hasNumber) {
       strong += 1;
@@ -294,14 +330,16 @@ const CATEGORY_WEIGHTS = {
 };
 
 function analyzeResume({ resumeText, jobDescriptionText, jobTitle = "", fileSizeBytes = 0 }) {
-  const resumeTokenSet = new Set(tokenize(resumeText));
+  const resumeTokens = tokenize(resumeText);
+  const resumeTokenSet = new Set(resumeTokens);
+  const resumeStemSet = stemSet(resumeTokens);
   const sectionsDetected = detectSections(resumeText);
 
   const keywords = extractKeywords(jobDescriptionText, 25);
-  const keywordMatch = matchAgainstResume(keywords, resumeTokenSet);
+  const keywordMatch = matchAgainstResume(keywords, resumeTokenSet, resumeStemSet);
 
   const jdSkills = COMMON_SKILLS.filter((s, i) => jobDescriptionText.toLowerCase().includes(COMMON_SKILLS_LOWER[i]));
-  const skillsMatch = matchAgainstResume(jdSkills, resumeTokenSet);
+  const skillsMatch = matchAgainstResume(jdSkills, resumeTokenSet, resumeStemSet);
 
   const formattingWarnings = detectFormattingWarnings(resumeText, sectionsDetected, fileSizeBytes);
   const experienceYears = detectExperienceYears(resumeText, jobDescriptionText);
@@ -383,4 +421,4 @@ function analyzeResume({ resumeText, jobDescriptionText, jobTitle = "", fileSize
   };
 }
 
-module.exports = { analyzeResume, tokenize, detectSections, detectFormattingWarnings, analyzeAchievementQuality, detectTitleAlignment };
+module.exports = { analyzeResume, tokenize, stem, stemSet, significantWords, detectSections, detectFormattingWarnings, analyzeAchievementQuality, detectTitleAlignment, detectBulletLines, ACTION_VERBS, STOPWORDS };

@@ -293,43 +293,43 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-b from-brand-950/80 via-brand-900/70 to-brand-900" />
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent-500 via-fuchsia-500 to-accent-600" />
         <div className="relative mx-auto max-w-3xl px-4 py-20 text-center md:py-28">
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand-700 bg-brand-800 px-3 py-1 text-xs font-semibold text-slate-300">
-            <span className="inline-block h-2 w-2 rounded-full bg-accent-400" />
+          <div className="animate-fade-in-up inline-flex items-center gap-2 rounded-full border border-brand-700 bg-brand-800/80 px-3 py-1 text-xs font-semibold text-slate-300 backdrop-blur-sm">
+            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-accent-400" />
             Your whole career toolkit, in one place
           </div>
-          <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl">
+          <h1 className="animate-fade-in-up mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl" style={{ animationDelay: "80ms" }}>
             Find the role.
             <br />
             Build the resume.
             <br />
-            <span className="text-accent-400">Land the offer.</span>
+            <span className="bg-gradient-to-r from-accent-400 via-accent-300 to-fuchsia-400 bg-clip-text text-transparent">Land the offer.</span>
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-slate-400">
+          <p className="animate-fade-in-up mx-auto mt-5 max-w-xl text-base leading-7 text-slate-400" style={{ animationDelay: "160ms" }}>
             Discover internships and freelance projects, then use a Smart Profile, AI-assisted Resume Builder,
             ATS Checker, and AI Career Assistant — with mock interviews — to actually get hired.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="animate-fade-in-up mt-8 flex flex-wrap items-center justify-center gap-3" style={{ animationDelay: "240ms" }}>
             <a
               href="/signup"
-              className="rounded-xl bg-accent-600 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-accent-600/20 hover:bg-accent-500"
+              className="rounded-xl bg-gradient-to-b from-accent-500 to-accent-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-accent-600/30 transition-all duration-200 hover:-translate-y-0.5 hover:from-accent-400 hover:to-accent-500 hover:shadow-lg hover:shadow-accent-600/40 active:translate-y-0"
             >
               Get started free
             </a>
             <a
               href="#browse"
-              className="rounded-xl border border-brand-700 bg-transparent px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-brand-800"
+              className="rounded-xl border border-brand-700 bg-brand-800/40 px-6 py-3 text-sm font-semibold text-slate-200 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-800 active:translate-y-0"
             >
               Browse listings
             </a>
             <a
               href="#features"
-              className="rounded-xl border border-brand-700 bg-transparent px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-brand-800"
+              className="rounded-xl border border-brand-700 bg-brand-800/40 px-6 py-3 text-sm font-semibold text-slate-200 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-800 active:translate-y-0"
             >
               See all features
             </a>
           </div>
 
-          <div className="mx-auto mt-14 grid max-w-2xl grid-cols-1 gap-6 border-t border-brand-800 pt-8 sm:grid-cols-3">
+          <div className="animate-fade-in-up mx-auto mt-14 grid max-w-2xl grid-cols-1 gap-6 border-t border-brand-800 pt-8 sm:grid-cols-3" style={{ animationDelay: "320ms" }}>
             <div>
               <div className="text-2xl font-extrabold text-white">6</div>
               <div className="mt-1 text-xs font-medium text-slate-500">AI-powered career tools</div>

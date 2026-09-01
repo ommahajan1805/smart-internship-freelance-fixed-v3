@@ -6,7 +6,7 @@ const currency = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
 function StatCard({ label, value }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
       <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</div>
       <div className="mt-1 text-2xl font-bold">{value}</div>
     </div>
@@ -67,7 +67,7 @@ export default function Earnings() {
         <StatCard label="Avg. project value" value={currency(avgValue)} />
       </div>
 
-      <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+      <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
         <div className="text-sm font-semibold text-slate-500 dark:text-slate-400">By contract</div>
         {contracts.length === 0 ? (
           <div className="mt-3">

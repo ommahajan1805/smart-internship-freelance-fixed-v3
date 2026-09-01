@@ -157,7 +157,7 @@ export default function Proposals() {
           </Alert>
         ) : (
           filtered.map((b) => (
-            <div key={b._id} className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
+            <div key={b._id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-950">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="truncate text-base font-bold">{b.project?.title || "Project removed"}</div>
