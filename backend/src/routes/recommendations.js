@@ -1,5 +1,5 @@
 const express = require("express");
-const { requireAuth, requireRole } = require("../middleware/auth");
+const { requireAuth, requireRole, requirePro } = require("../middleware/auth");
 const Internship = require("../models/Internship");
 const FreelanceProject = require("../models/FreelanceProject");
 const Application = require("../models/Application");
@@ -73,7 +73,7 @@ router.get("/", requireAuth, requireRole(["student", "freelancer"]), async (req,
 // Compares the student's current skills against what open internships/projects
 // actually ask for, and returns a ranked list of the highest-impact skills to
 // learn next, plus a per-listing breakdown of matched vs missing skills.
-router.get("/skill-gap", requireAuth, requireRole(["student", "freelancer"]), async (req, res, next) => {
+router.get("/skill-gap", requireAuth, requireRole(["student", "freelancer"]), requirePro, async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id).lean();
     const mySkills = new Set(

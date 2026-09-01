@@ -5,9 +5,14 @@ import { api } from "../../../utils/api";
 import { useAuth } from "../../../state/auth";
 import { useTheme } from "../../../state/theme";
 
+const ROLE_LABEL = { student: "Candidate", freelancer: "Freelancer", company: "Recruiter", admin: "Admin" };
+
 export default function Settings() {
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const isCandidateOrFreelancer = user?.role === "student" || user?.role === "freelancer";
+  const [discoverable, setDiscoverable] = useState(user?.studentProfile?.discoverable !== false);
+  const [savingDiscoverable, setSavingDiscoverable] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -15,6 +20,42 @@ export default function Settings() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
+  const [switching, setSwitching] = useState(false);
+  const [switchError, setSwitchError] = useState("");
+
+  const canSwitchRole = user?.role === "student" || user?.role === "freelancer";
+  const otherRole = user?.role === "student" ? "freelancer" : "student";
+
+  async function switchRole() {
+    if (!window.confirm(`Switch to your ${ROLE_LABEL[otherRole]} experience? Your profile data carries over.`)) return;
+    setSwitching(true);
+    setSwitchError("");
+    try {
+      await api.switchRole();
+      // Full reload (not client-side nav) so the app re-boots and re-fetches
+      // /auth/me before any route guard evaluates the new role — avoids a
+      // race where Protected briefly sees the stale cached role and bounces
+      // to "/" before the auth context has re-rendered with the new one.
+      window.location.href = `/${otherRole}`;
+    } catch (e) {
+      setSwitchError(e.message || "Failed to switch experience.");
+      setSwitching(false);
+    }
+  }
+
+  async function toggleDiscoverable() {
+    const next = !discoverable;
+    setSavingDiscoverable(true);
+    try {
+      await api.updateProfile({ discoverable: next });
+      setDiscoverable(next);
+      await refreshUser();
+    } catch (e) {
+      setSwitchError(e.message || "Failed to update.");
+    } finally {
+      setSavingDiscoverable(false);
+    }
+  }
 
   async function changePassword(e) {
     e.preventDefault();
@@ -59,10 +100,59 @@ export default function Settings() {
               <dd className="truncate font-semibold">{user?.email}</dd>
             </div>
             <div className="flex items-center justify-between gap-4">
-              <dt className="text-slate-500 dark:text-slate-400">Role</dt>
-              <dd className="font-semibold capitalize">{user?.role}</dd>
+              <dt className="text-slate-500 dark:text-slate-400">Experience</dt>
+              <dd className="font-semibold">{ROLE_LABEL[user?.role] || user?.role}</dd>
             </div>
           </dl>
+
+          {canSwitchRole ? (
+            <div className="mt-3 flex items-center justify-between rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+              <div>
+                <div className="text-sm font-semibold">Switch experience</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  Move to your {ROLE_LABEL[otherRole]} dashboard — your profile carries over.
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={switchRole}
+                disabled={switching}
+                className="shrink-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-50 disabled:opacity-60 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+              >
+                {switching ? "Switching…" : `Switch to ${ROLE_LABEL[otherRole]}`}
+              </button>
+            </div>
+          ) : null}
+          {switchError ? <div className="mt-3"><Alert tone="error">{switchError}</Alert></div> : null}
+
+          {isCandidateOrFreelancer ? (
+            <>
+              <h3 className="mt-6 text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                Privacy
+              </h3>
+              <div className="mt-3 flex items-center justify-between rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+                <div>
+                  <div className="text-sm font-semibold">Discoverable in Talent Search</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    Let recruiters find your profile (name, skills, headline) when searching for talent.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleDiscoverable}
+                  disabled={savingDiscoverable}
+                  className={
+                    "shrink-0 rounded-xl px-3 py-2 text-sm font-semibold shadow-sm disabled:opacity-60 " +
+                    (discoverable
+                      ? "bg-accent-600 text-white hover:bg-accent-500"
+                      : "border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900")
+                  }
+                >
+                  {discoverable ? "On" : "Off"}
+                </button>
+              </div>
+            </>
+          ) : null}
 
           <h3 className="mt-6 text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
             Appearance

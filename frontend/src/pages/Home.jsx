@@ -28,36 +28,48 @@ const FEATURES = [
     description: "Education, experience, projects, and certifications in one place — it powers every match score and recommendation you get.",
     icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0",
     gradient: "from-accent-500 to-indigo-600",
+    path: "profile",
+    plan: "free",
   },
   {
     title: "Resume Builder",
     description: "Generate a polished resume from your profile, pick a template, reorder sections, and export to PDF instantly.",
     icon: "M7 3h7l4 4v14H7V3Zm7 0v4h4M9 12h6M9 15h6M9 9h2",
     gradient: "from-fuchsia-500 to-accent-600",
+    path: "resumes",
+    plan: "free",
   },
   {
     title: "ATS Resume Checker",
     description: "Upload any resume and a job description to get a real compatibility score, missing keywords, and concrete fixes.",
     icon: "M9 11.5 11 13.5 15.5 8.5M12 3l7 3v6c0 5-3.5 8.2-7 9-3.5-.8-7-4-7-9V6l7-3Z",
     gradient: "from-emerald-500 to-teal-600",
+    path: "ats-checker",
+    plan: "free",
   },
   {
     title: "AI Career Assistant",
     description: "Cover letters, a career roadmap grounded in real skill demand, LinkedIn feedback, and resume suggestions — all from your real data.",
     icon: "M12 3v3m0 12v3m9-9h-3M6 12H3m14.5-6.5-2 2m-9 9-2 2m0-13 2 2m9 9 2 2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
     gradient: "from-amber-500 to-orange-600",
+    path: "career-assistant",
+    plan: "pro",
   },
   {
     title: "Mock Interview",
     description: "Practice with an AI interviewer that asks one question at a time and gives STAR-format feedback on every answer.",
     icon: "M8 10h.01M12 10h.01M16 10h.01M21 12c0 4-4 7-9 7a10 10 0 0 1-3-.4L3 20l1.3-4A7 7 0 0 1 3 12c0-4 4-7 9-7s9 3 9 7Z",
     gradient: "from-sky-500 to-blue-600",
+    path: "career-assistant",
+    plan: "pro",
   },
   {
     title: "Skill Gap Analyzer",
     description: "See exactly which in-demand skills you're missing, ranked by how many open listings ask for them.",
     icon: "M4 19V9m6 10V5m6 14v-7m6 7V3",
     gradient: "from-rose-500 to-pink-600",
+    path: "skill-gap",
+    plan: "pro",
   },
 ];
 
@@ -382,29 +394,51 @@ export default function HomePage() {
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => (
-              <a
-                key={f.title}
-                href="/signup"
-                className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-accent-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-950 dark:hover:border-accent-800"
-              >
-                <div
-                  className={`absolute inset-x-0 top-0 h-1 scale-x-0 bg-gradient-to-r ${f.gradient} transition group-hover:scale-x-100`}
-                />
-                <div
-                  className={`grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br ${f.gradient} text-white shadow-sm transition group-hover:scale-110`}
+            {FEATURES.map((f) => {
+              const base =
+                user?.role === "freelancer" ? "/freelancer" : user?.role === "company" ? "/company" : "/student";
+              const href = !isAuthed ? "/signup" : `${base}/${f.path}`;
+              const locked = isAuthed && f.plan === "pro" && user?.plan !== "pro";
+              const cta = !isAuthed
+                ? "Unlock with a free account →"
+                : locked
+                ? "Unlock with Pro →"
+                : "Open →";
+              return (
+                <a
+                  key={f.title}
+                  href={href}
+                  className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-accent-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-950 dark:hover:border-accent-800"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-                    <path d={f.icon} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
-                <h3 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-100">{f.title}</h3>
-                <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-400">{f.description}</p>
-                <div className="mt-3 text-xs font-semibold text-accent-600 group-hover:underline dark:text-accent-400">
-                  Unlock with a free account →
-                </div>
-              </a>
-            ))}
+                  <div
+                    className={`absolute inset-x-0 top-0 h-1 scale-x-0 bg-gradient-to-r ${f.gradient} transition group-hover:scale-x-100`}
+                  />
+                  <div
+                    className={`grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br ${f.gradient} text-white shadow-sm transition group-hover:scale-110`}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
+                      <path d={f.icon} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </div>
+                  <div className="mt-3 flex items-center gap-2">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{f.title}</h3>
+                    {f.plan === "pro" ? (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                        Pro
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                        Free
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1.5 text-sm leading-6 text-slate-600 dark:text-slate-400">{f.description}</p>
+                  <div className="mt-3 text-xs font-semibold text-accent-600 group-hover:underline dark:text-accent-400">
+                    {cta}
+                  </div>
+                </a>
+              );
+            })}
           </div>
         </section>
 

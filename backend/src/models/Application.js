@@ -9,11 +9,23 @@ const applicationSchema = new Schema(
     portfolio: { type: String, default: '' },
     status: {
       type: String,
-      enum: ['submitted', 'applied', 'assessment', 'interview', 'offer', 'rejected', 'withdrawn'],
+      enum: [
+        'submitted',
+        'applied',
+        'reviewing',
+        'assessment',
+        'shortlisted',
+        'interview',
+        'offer',
+        'hired',
+        'rejected',
+        'withdrawn',
+      ],
       default: 'applied',
     },
     notes: { type: String, default: '' },
     followUpAt: { type: String, default: '' },
+    recruiterRating: { type: Number, min: 0, max: 5, default: null },
   },
   { timestamps: true }
 );

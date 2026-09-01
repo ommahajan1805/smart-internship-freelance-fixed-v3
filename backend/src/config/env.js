@@ -7,6 +7,8 @@ const env = {
   JWT_SECRET: process.env.JWT_SECRET || "",
   FRONTEND_ORIGIN: process.env.FRONTEND_ORIGIN || "http://localhost:5173",
   ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || "",
+  ANTHROPIC_WORKSPACE_ID: process.env.ANTHROPIC_WORKSPACE_ID || "",
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY || "",
   NODE_ENV: process.env.NODE_ENV || "development",
 };
 

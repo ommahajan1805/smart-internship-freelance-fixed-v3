@@ -1,20 +1,22 @@
 import { Route, Routes } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import DashboardHome from "./student/Dashboard";
+import FreelancerDashboardHome from "./freelancer/Dashboard";
+import FreelancerProposals from "./freelancer/Proposals";
+import ProposalEditor from "./freelancer/ProposalEditor";
+import FreelancerContracts from "./freelancer/Contracts";
+import FreelancerPortfolio from "./freelancer/Portfolio";
+import FreelancerEarnings from "./freelancer/Earnings";
+import FreelancerAssistant from "./freelancer/FreelancerAssistant";
+import ProGate from "../../ui/ProGate";
 import StudentProfile from "./student/Profile";
 import Resumes from "./student/Resumes";
 import ResumeEditor from "./student/ResumeEditor";
 import AtsChecker from "./student/AtsChecker";
-import CareerAssistant from "./student/CareerAssistant";
-import StudentRecommended from "./student/Recommended";
 import StudentSkillGap from "./student/SkillGap";
 import StudentProjects from "./student/Projects";
-import StudentAssessments from "./student/Assessments";
-import StudentBookmarks from "./student/Bookmarks";
 import StudentNotifications from "./student/Notifications";
 import StudentChat from "./student/Chat";
 import Settings from "./student/Settings";
-import Applications from "./student/Applications";
 
 export default function FreelancerDashboard() {
   return (
@@ -23,41 +25,56 @@ export default function FreelancerDashboard() {
         path="/"
         element={
           <DashboardLayout
-            title="Freelancer dashboard"
+            title="Freelancer Hub"
             links={[
               { to: "/freelancer", label: "Dashboard" },
+              { to: "/freelancer/projects", label: "Find Projects" },
+              { to: "/freelancer/proposals", label: "My Proposals" },
+              { to: "/freelancer/contracts", label: "My Contracts" },
+              { to: "/freelancer/portfolio", label: "Portfolio" },
+              { to: "/freelancer/earnings", label: "Earnings" },
+              { to: "/freelancer/skill-gap", label: "Skills" },
               { to: "/freelancer/profile", label: "Profile" },
               { to: "/freelancer/resumes", label: "Resumes" },
               { to: "/freelancer/ats-checker", label: "ATS Checker" },
-              { to: "/freelancer/career-assistant", label: "Career Assistant" },
-              { to: "/freelancer/career-assistant?tab=interview", label: "Interview Prep" },
-              { to: "/freelancer/recommended", label: "Recommended" },
-              { to: "/freelancer/skill-gap", label: "Skill Gap" },
-              { to: "/freelancer/projects", label: "Freelance projects" },
-              { to: "/freelancer/applications", label: "Applications" },
-              { to: "/freelancer/assessments", label: "Assessments" },
-              { to: "/freelancer/bookmarks", label: "Saved" },
+              { to: "/freelancer/career-assistant", label: "AI Freelancer Assistant" },
+              { to: "/freelancer/chat", label: "Messages" },
               { to: "/freelancer/notifications", label: "Notifications" },
-              { to: "/freelancer/chat", label: "Chat" },
               { to: "/freelancer/settings", label: "Settings" },
             ]}
           />
         }
       >
-        <Route index element={<DashboardHome />} />
+        <Route index element={<FreelancerDashboardHome />} />
+        <Route path="projects" element={<StudentProjects />} />
+        <Route path="proposals" element={<FreelancerProposals />} />
+        <Route path="proposals/new/:projectId" element={<ProposalEditor />} />
+        <Route path="proposals/edit/:bidId" element={<ProposalEditor />} />
+        <Route path="contracts" element={<FreelancerContracts />} />
+        <Route path="portfolio" element={<FreelancerPortfolio />} />
+        <Route path="earnings" element={<FreelancerEarnings />} />
+        <Route
+          path="skill-gap"
+          element={
+            <ProGate feature="Skill Gap Analyzer">
+              <StudentSkillGap />
+            </ProGate>
+          }
+        />
         <Route path="profile" element={<StudentProfile />} />
         <Route path="resumes" element={<Resumes />} />
         <Route path="resumes/edit/:id" element={<ResumeEditor />} />
         <Route path="ats-checker" element={<AtsChecker />} />
-        <Route path="career-assistant" element={<CareerAssistant />} />
-        <Route path="recommended" element={<StudentRecommended />} />
-        <Route path="skill-gap" element={<StudentSkillGap />} />
-        <Route path="projects" element={<StudentProjects />} />
-        <Route path="applications" element={<Applications />} />
-        <Route path="assessments" element={<StudentAssessments />} />
-        <Route path="bookmarks" element={<StudentBookmarks />} />
-        <Route path="notifications" element={<StudentNotifications />} />
+        <Route
+          path="career-assistant"
+          element={
+            <ProGate feature="AI Freelancer Assistant">
+              <FreelancerAssistant />
+            </ProGate>
+          }
+        />
         <Route path="chat" element={<StudentChat />} />
+        <Route path="notifications" element={<StudentNotifications />} />
         <Route path="settings" element={<Settings />} />
       </Route>
     </Routes>

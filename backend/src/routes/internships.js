@@ -55,6 +55,7 @@ const createSchema = z.object({
   description: z.string().min(10).max(5000),
   category: z.string().max(60).optional().or(z.literal("")),
   deadlineAt: z.string().datetime().optional().or(z.literal("")),
+  status: z.enum(["draft", "open", "paused", "closed"]).optional(),
 });
 
 router.post("/", requireAuth, requireRole(["company"]), async (req, res, next) => {
@@ -76,6 +77,7 @@ router.post("/", requireAuth, requireRole(["company"]), async (req, res, next) =
       description: data.description,
       category: data.category || "General",
       deadlineAt: data.deadlineAt ? new Date(data.deadlineAt) : null,
+      status: data.status || "open",
     });
     res.status(201).json({ item: doc });
   } catch (e) {
@@ -156,11 +158,78 @@ router.get("/:id/applicants", requireAuth, requireRole(["company", "admin"]), as
       .populate("studentId", "name email studentProfile")
       .lean();
 
-    res.json({ applicants });
+    const withMatch = applicants.map((a) => {
+      const theirSkills = new Set((a.studentId?.studentProfile?.skills || []).map((s) => String(s).toLowerCase()));
+      return { ...a, matchPercent: matchPercentFor(internship.skills, theirSkills) };
+    });
+
+    res.json({ applicants: withMatch });
   } catch (e) {
     next(e);
   }
 });
+
+const applicantStatusSchema = z.object({
+  status: z.enum(["reviewing", "assessment", "shortlisted", "interview", "offer", "hired", "rejected"]),
+});
+
+router.patch(
+  "/:id/applicants/:appId/status",
+  requireAuth,
+  requireRole(["company", "admin"]),
+  async (req, res, next) => {
+    try {
+      const parsed = applicantStatusSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() });
+      }
+      const internship = await Internship.findById(req.params.id).lean();
+      if (!internship) return res.status(404).json({ error: "NOT_FOUND" });
+      if (req.user.role !== "admin" && String(internship.companyId) !== req.user.id) {
+        return res.status(403).json({ error: "FORBIDDEN" });
+      }
+      const application = await Application.findOne({ _id: req.params.appId, internshipId: internship._id });
+      if (!application) return res.status(404).json({ error: "NOT_FOUND" });
+      application.status = parsed.data.status;
+      await application.save();
+      res.json({ application });
+    } catch (e) {
+      next(e);
+    }
+  }
+);
+
+const applicantNotesSchema = z.object({
+  notes: z.string().max(2000).optional(),
+  recruiterRating: z.number().min(0).max(5).nullable().optional(),
+});
+
+router.patch(
+  "/:id/applicants/:appId/notes",
+  requireAuth,
+  requireRole(["company", "admin"]),
+  async (req, res, next) => {
+    try {
+      const parsed = applicantNotesSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() });
+      }
+      const internship = await Internship.findById(req.params.id).lean();
+      if (!internship) return res.status(404).json({ error: "NOT_FOUND" });
+      if (req.user.role !== "admin" && String(internship.companyId) !== req.user.id) {
+        return res.status(403).json({ error: "FORBIDDEN" });
+      }
+      const application = await Application.findOne({ _id: req.params.appId, internshipId: internship._id });
+      if (!application) return res.status(404).json({ error: "NOT_FOUND" });
+      if (parsed.data.notes !== undefined) application.notes = parsed.data.notes;
+      if (parsed.data.recruiterRating !== undefined) application.recruiterRating = parsed.data.recruiterRating;
+      await application.save();
+      res.json({ application });
+    } catch (e) {
+      next(e);
+    }
+  }
+);
 
 module.exports = router;
 

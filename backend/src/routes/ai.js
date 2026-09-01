@@ -5,15 +5,19 @@ const User = require("../models/User");
 const Resume = require("../models/Resume");
 const CareerChatMessage = require("../models/CareerChatMessage");
 const MockInterviewMessage = require("../models/MockInterviewMessage");
-const { requireAuth, requireRole } = require("../middleware/auth");
+const FreelancerChatMessage = require("../models/FreelancerChatMessage");
+const FreelanceProject = require("../models/FreelanceProject");
+const PortfolioProject = require("../models/PortfolioProject");
+const Bid = require("../models/Bid");
+const { requireAuth, requireRole, requirePro } = require("../middleware/auth");
 const { complete, chat } = require("../services/aiProvider");
 const { formatProfileContext, SAFETY_RULES } = require("../utils/aiContext");
-const { computeSkillGap } = require("../utils/skillGap");
+const { computeSkillGap, matchPercentFor } = require("../utils/skillGap");
 const { COMMON_SKILLS, COMMON_SKILLS_LOWER } = require("../utils/skillsTaxonomy");
 
 const router = express.Router();
 
-router.use(requireAuth, requireRole(["student", "freelancer"]));
+router.use(requireAuth, requireRole(["student", "freelancer"]), requirePro);
 
 const aiRateLimit = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -353,6 +357,147 @@ router.post("/resume-suggestions", async (req, res, next) => {
       .filter(Boolean);
 
     res.json({ suggestions });
+  } catch (e) {
+    next(e);
+  }
+});
+
+// ---- AI Freelancer Assistant (persisted chat, freelancer-scoped) ----
+
+const FREELANCER_SYSTEM = `You are an AI assistant for freelancers on a freelance/internship platform. You help with finding suitable projects, proposal writing and improvement, pricing guidance, portfolio and profile improvement, client communication, project planning, and interview/call prep. ${SAFETY_RULES} You are not a lawyer or accountant — for contract or tax specifics, tell the person to consult one.`;
+
+router.get("/freelancer-chat", async (req, res, next) => {
+  try {
+    const items = await FreelancerChatMessage.find({ userId: req.user.id }).sort({ createdAt: 1 }).limit(200).lean();
+    res.json({ items });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.post("/freelancer-chat", async (req, res, next) => {
+  try {
+    const parsed = chatSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() });
+    }
+
+    const user = await User.findById(req.user.id).lean();
+    const history = await FreelancerChatMessage.find({ userId: req.user.id }).sort({ createdAt: -1 }).limit(20).lean();
+    history.reverse();
+
+    const messages = [
+      ...history.map((m) => ({ role: m.role, content: m.text })),
+      { role: "user", content: parsed.data.message },
+    ];
+
+    const system = `${FREELANCER_SYSTEM}\n\nHere is what you know about this freelancer:\n${formatProfileContext(user)}`;
+    const reply = await chat({ system, messages, maxTokens: 1200 });
+
+    const userMsg = await FreelancerChatMessage.create({ userId: req.user.id, role: "user", text: parsed.data.message });
+    const assistantMsg = await FreelancerChatMessage.create({ userId: req.user.id, role: "assistant", text: reply });
+
+    res.status(201).json({ userMessage: userMsg, assistantMessage: assistantMsg });
+  } catch (e) {
+    next(e);
+  }
+});
+
+// ---- AI proposal draft (grounded in profile + portfolio, never invents) ----
+
+const proposalDraftSchema = z.object({
+  projectId: z.string().min(1),
+  portfolioProjectIds: z.array(z.string()).max(4).optional(),
+});
+
+router.post("/proposal-draft", async (req, res, next) => {
+  try {
+    const parsed = proposalDraftSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() });
+    }
+
+    const project = await FreelanceProject.findById(parsed.data.projectId).lean();
+    if (!project) return res.status(404).json({ error: "NOT_FOUND" });
+
+    const user = await User.findById(req.user.id).lean();
+    const mySkills = new Set((user?.studentProfile?.skills || []).map((s) => String(s).toLowerCase()));
+    const matchPercent = matchPercentFor(project.skills, mySkills);
+
+    let portfolioItems = [];
+    if (parsed.data.portfolioProjectIds?.length) {
+      portfolioItems = await PortfolioProject.find({
+        _id: { $in: parsed.data.portfolioProjectIds },
+        ownerId: req.user.id,
+      }).lean();
+    }
+    const portfolioContext = portfolioItems.length
+      ? portfolioItems
+          .map((p) => `- ${p.title}: ${p.description || ""} [tech: ${(p.technologies || []).join(", ")}]${p.results ? ` Results: ${p.results}` : ""}`)
+          .join("\n")
+      : "(No specific portfolio projects selected — draw only on the profile experience below.)";
+
+    const system = `You write freelance project proposals grounded strictly in the freelancer's real profile and the portfolio projects given to you. ${SAFETY_RULES} Never invent client names, past projects, technologies, or results beyond what's provided. Reference the client's actual stated requirements. Structure: a short opening tailored to this specific project, 2-3 sentences connecting their real relevant experience/portfolio to the client's needs, a brief proposed approach, and one clarifying question for the client. Keep it under 220 words. No generic filler like "I am a hardworking professional." Respond with ONLY the proposal text.`;
+    const prompt = `Project title: ${project.title}\nClient: ${project.clientName}\nBudget: ${project.budget || "not specified"}\nTimeline: ${project.timeline || "not specified"}\nRequired skills: ${(project.skills || []).join(", ") || "none listed"}\nDescription:\n${project.description}\n\nFreelancer's real profile:\n${formatProfileContext(user)}\n\nFreelancer's relevant portfolio work:\n${portfolioContext}\n\nThis freelancer matches ${matchPercent ?? "an unknown"}% of the listed required skills. Write the proposal now.`;
+
+    const draft = await complete({ system, prompt, maxTokens: 700 });
+    res.json({ draft: draft.trim(), matchPercent });
+  } catch (e) {
+    next(e);
+  }
+});
+
+// ---- AI proposal improve (rewrite existing draft, still grounded) ----
+
+const proposalImproveSchema = z.object({
+  text: z.string().min(10).max(3000),
+  projectId: z.string().optional(),
+});
+
+router.post("/proposal-improve", async (req, res, next) => {
+  try {
+    const parsed = proposalImproveSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() });
+    }
+
+    let projectContext = "";
+    if (parsed.data.projectId) {
+      const project = await FreelanceProject.findById(parsed.data.projectId).lean();
+      if (project) {
+        projectContext = `\n\nThe project this proposal is for:\nTitle: ${project.title}\nRequired skills: ${(project.skills || []).join(", ")}\nDescription: ${project.description}`;
+      }
+    }
+
+    const system = `You improve freelance proposal drafts. ${SAFETY_RULES} Only sharpen, tighten, and better target what's already written — never add new claims, projects, or experience that weren't in the original draft or the client's project description.`;
+    const prompt = `Improve this proposal draft — stronger opening, more specific, more directly tied to the client's stated needs, concise:\n\n"${parsed.data.text}"${projectContext}\n\nRespond with ONLY the improved proposal text.`;
+
+    const improved = await complete({ system, prompt, maxTokens: 700 });
+    res.json({ improved: improved.trim() });
+  } catch (e) {
+    next(e);
+  }
+});
+
+// ---- "Is this project worth applying to?" — quick AI fit assessment ----
+
+const projectFitSchema = z.object({ projectId: z.string().min(1) });
+
+router.post("/project-fit", async (req, res, next) => {
+  try {
+    const parsed = projectFitSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "VALIDATION_ERROR", details: parsed.error.flatten() });
+    }
+    const project = await FreelanceProject.findById(parsed.data.projectId).lean();
+    if (!project) return res.status(404).json({ error: "NOT_FOUND" });
+    const user = await User.findById(req.user.id).lean();
+
+    const system = `You give freelancers a quick, honest opinion on whether a project is worth applying to. ${SAFETY_RULES} Consider skill fit, budget/timeline reasonableness given the scope, and whether it matches their stated availability and preferences. Give a direct verdict (Yes / Maybe / Skip) with 2-3 sentences of reasoning. Keep it under 100 words.`;
+    const prompt = `Project: ${project.title}\nBudget: ${project.budget || "not specified"}\nTimeline: ${project.timeline || "not specified"}\nRequired skills: ${(project.skills || []).join(", ")}\nDescription: ${project.description}\n\nFreelancer profile:\n${formatProfileContext(user)}`;
+
+    const verdict = await complete({ system, prompt, maxTokens: 300 });
+    res.json({ verdict: verdict.trim() });
   } catch (e) {
     next(e);
   }

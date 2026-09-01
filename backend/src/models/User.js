@@ -49,18 +49,29 @@ const certificationEntrySchema = new Schema(
 const studentProfileSchema = new Schema(
   {
     headline: { type: String, default: '' },
+    about: { type: String, default: '' },
     avatarUrl: { type: String, default: '' },
     phone: { type: String, default: '' },
     skills: { type: [String], default: [] },
     location: { type: String, default: '' },
     portfolio: { type: String, default: '' },
+    website: { type: String, default: '' },
     github: { type: String, default: '' },
     linkedin: { type: String, default: '' },
     workMode: { type: String, enum: ['remote', 'onsite', 'hybrid', 'any'], default: 'any' },
     expectedCompensation: { type: String, default: '' },
+    hourlyRate: { type: Number, default: null },
+    pricingType: { type: String, enum: ['hourly', 'fixed', 'both', ''], default: '' },
+    languages: { type: [String], default: [] },
     availability: { type: String, default: '' },
     preferredRoles: { type: [String], default: [] },
     preferredLocations: { type: [String], default: [] },
+    preferredProjectTypes: { type: [String], default: [] },
+    // Whether recruiters can find this person in Talent Search. Defaults to
+    // true so the feature is useful out of the box, but the candidate can
+    // opt out in Settings — Talent Search must only ever return profiles
+    // that haven't opted out.
+    discoverable: { type: Boolean, default: true },
     education: { type: [educationEntrySchema], default: [] },
     experience: { type: [experienceEntrySchema], default: [] },
     projects: { type: [projectEntrySchema], default: [] },
@@ -72,10 +83,16 @@ const studentProfileSchema = new Schema(
 const companyProfileSchema = new Schema(
   {
     companyName: { type: String, default: '' },
+    logoUrl: { type: String, default: '' },
     website: { type: String, default: '' },
     industry: { type: String, default: '' },
+    companySize: { type: String, default: '' },
     location: { type: String, default: '' },
     about: { type: String, default: '' },
+    benefits: { type: [String], default: [] },
+    culture: { type: String, default: '' },
+    linkedin: { type: String, default: '' },
+    twitter: { type: String, default: '' },
   },
   { _id: false }
 );
@@ -91,6 +108,7 @@ const freelancerStatsSchema = new Schema(
 const userSchema = new Schema(
   {
     role: { type: String, enum: ['student', 'freelancer', 'company', 'admin'], required: true },
+    plan: { type: String, enum: ['free', 'pro'], default: 'free' },
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },

@@ -10,7 +10,7 @@ const freelanceProjectSchema = new Schema(
     timeline: { type: String, default: '' },
     skills: { type: [String], default: [] },
     description: { type: String, required: true },
-    status: { type: String, enum: ['open', 'closed'], default: 'open' },
+    status: { type: String, enum: ['draft', 'open', 'paused', 'closed'], default: 'open' },
   },
   { timestamps: true }
 );

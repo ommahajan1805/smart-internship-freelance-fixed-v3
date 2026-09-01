@@ -24,6 +24,14 @@ const ICONS = {
   settings:
     "M10.3 4.3c.3-1.7 2.9-1.7 3.2 0a1.7 1.7 0 0 0 2.5 1.1c1.5-.9 3.2.8 2.3 2.3a1.7 1.7 0 0 0 1.1 2.5c1.7.3 1.7 2.9 0 3.2a1.7 1.7 0 0 0-1.1 2.5c.9 1.5-.8 3.2-2.3 2.3a1.7 1.7 0 0 0-2.5 1.1c-.3 1.7-2.9 1.7-3.2 0a1.7 1.7 0 0 0-2.5-1.1c-1.5.9-3.2-.8-2.3-2.3a1.7 1.7 0 0 0-1.1-2.5c-1.7-.3-1.7-2.9 0-3.2a1.7 1.7 0 0 0 1.1-2.5c-.9-1.5.8-3.2 2.3-2.3.9.5 2.1.2 2.5-1.1ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
   applications: "M4 6h16v14H4V6Zm0 0 8-3 8 3M8 12h8M8 16h5",
+  proposals: "M9 12.5 11 14.5 15.5 9.5M7 3h10a2 2 0 0 1 2 2v14l-4-3-3 3-3-3-4 3V5a2 2 0 0 1 2-2Z",
+  contracts: "M9 12.5 11 14.5 15.5 9.5M7 3h10v18l-5-3-5 3V3Z",
+  portfolio: "M4 7h16v13H4V7Zm4 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M4 12h16",
+  earnings: "M12 2v20M7 7h6.5a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6H17",
+  talent: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.35-4.35",
+  shortlist: "M9 12.5 11 14.5 15.5 9.5M7 3h10a2 2 0 0 1 2 2v14l-4-3-3 3-3-3-4 3V5a2 2 0 0 1 2-2Z",
+  analytics: "M4 19V9m6 10V5m6 14v-7m6 7V3",
+  opportunities: "M4 6h16M4 12h16M4 18h10",
 };
 
 function iconPathForLabel(label) {
@@ -35,18 +43,27 @@ function iconPathForLabel(label) {
   if (l.includes("interview")) return ICONS.interview;
   if (l.includes("career") || l.includes("assistant")) return ICONS.career;
   if (l.includes("recommended")) return ICONS.recommended;
-  if (l.includes("skill gap") || l.includes("gap")) return ICONS.gap;
+  if (l.includes("talent")) return ICONS.talent;
+  if (l.includes("shortlist")) return ICONS.shortlist;
+  if (l.includes("analytics")) return ICONS.analytics;
+  if (l.includes("opportunit")) return ICONS.opportunities;
+  if (l.includes("proposal")) return ICONS.proposals;
+  if (l.includes("contract")) return ICONS.contracts;
+  if (l.includes("portfolio")) return ICONS.portfolio;
+  if (l.includes("earning")) return ICONS.earnings;
+  if (l.includes("skill")) return ICONS.gap;
   if (l.includes("internship")) return ICONS.internships;
-  if (l.includes("freelance") || l.includes("project")) return ICONS.projects;
+  if (l.includes("freelance") || l.includes("find projects") || l === "projects") return ICONS.projects;
   if (l.includes("assessment")) return ICONS.assessments;
   if (l.includes("saved") || l.includes("bookmark")) return ICONS.saved;
   if (l.includes("notification")) return ICONS.notifications;
-  if (l.includes("chat")) return ICONS.chat;
+  if (l.includes("chat") || l.includes("message")) return ICONS.chat;
   if (l.includes("listing")) return ICONS.listings;
   if (l.includes("post")) return ICONS.post;
   if (l.includes("applicant") || l.includes("bid")) return ICONS.applicants;
   if (l.includes("setting")) return ICONS.settings;
   if (l.includes("application")) return ICONS.applications;
+  if (l.includes("project")) return ICONS.projects;
   return ICONS.dashboard;
 }
 

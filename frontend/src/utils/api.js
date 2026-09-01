@@ -60,6 +60,17 @@ export const api = {
     const { data } = await client.post("/auth/change-password", payload);
     return data;
   },
+  /** Placeholder upgrade flow — no real payment provider is connected yet.
+   * Flips the account to the Pro plan directly so Pro-gated features can be
+   * used and tested. Replace with a real checkout call once billing exists. */
+  async devUpgrade() {
+    const { data } = await client.post("/billing/dev-upgrade");
+    return data;
+  },
+  async devDowngrade() {
+    const { data } = await client.post("/billing/dev-downgrade");
+    return data;
+  },
   async listInternships(params) {
     const { data } = await client.get("/internships", { params });
     return data;
@@ -76,6 +87,22 @@ export const api = {
     const { data } = await client.post(`/projects/${id}/bid`, payload);
     return data;
   },
+  async getProjectMatch(id) {
+    const { data } = await client.get(`/projects/${id}/match`);
+    return data;
+  },
+  async updateBidStatus(projectId, bidId, payload) {
+    const { data } = await client.patch(`/projects/${projectId}/bids/${bidId}/status`, payload);
+    return data;
+  },
+  async listMyProposals() {
+    const { data } = await client.get("/projects/bids/mine");
+    return data;
+  },
+  async updateProposal(bidId, payload) {
+    const { data } = await client.patch(`/projects/bids/${bidId}`, payload);
+    return data;
+  },
   async companyInternshipsMine() {
     const { data } = await client.get("/internships/mine");
     return data;
@@ -90,6 +117,22 @@ export const api = {
   },
   async companyCreateProject(payload) {
     const { data } = await client.post("/projects", payload);
+    return data;
+  },
+  async companyUpdateInternship(id, payload) {
+    const { data } = await client.patch(`/internships/${id}`, payload);
+    return data;
+  },
+  async companyUpdateProject(id, payload) {
+    const { data } = await client.patch(`/projects/${id}`, payload);
+    return data;
+  },
+  async companyDeleteInternship(id) {
+    const { data } = await client.delete(`/internships/${id}`);
+    return data;
+  },
+  async companyDeleteProject(id) {
+    const { data } = await client.delete(`/projects/${id}`);
     return data;
   },
   async companyApplicants(internshipId) {
@@ -166,6 +209,152 @@ export const api = {
     const { data } = await client.post("/notifications/read-all");
     return data;
   },
+  async listPortfolio() {
+    const { data } = await client.get("/portfolio");
+    return data;
+  },
+  async getPublicPortfolio(userId) {
+    const { data } = await client.get(`/portfolio/public/${userId}`);
+    return data;
+  },
+  async createPortfolioProject(payload) {
+    const { data } = await client.post("/portfolio", payload);
+    return data;
+  },
+  async updatePortfolioProject(id, payload) {
+    const { data } = await client.patch(`/portfolio/${id}`, payload);
+    return data;
+  },
+  async deletePortfolioProject(id) {
+    const { data } = await client.delete(`/portfolio/${id}`);
+    return data;
+  },
+  async listContracts() {
+    const { data } = await client.get("/contracts");
+    return data;
+  },
+  async getContract(id) {
+    const { data } = await client.get(`/contracts/${id}`);
+    return data;
+  },
+  async updateContractStatus(id, payload) {
+    const { data } = await client.patch(`/contracts/${id}/status`, payload);
+    return data;
+  },
+  async addMilestone(contractId, payload) {
+    const { data } = await client.post(`/contracts/${contractId}/milestones`, payload);
+    return data;
+  },
+  async updateMilestoneStatus(contractId, milestoneId, payload) {
+    const { data } = await client.patch(`/contracts/${contractId}/milestones/${milestoneId}`, payload);
+    return data;
+  },
+  async switchRole() {
+    const { data } = await client.post("/profile/switch-role");
+    return data;
+  },
+  async getFreelancerChat() {
+    const { data } = await client.get("/ai/freelancer-chat");
+    return data;
+  },
+  async sendFreelancerChat(message) {
+    const { data } = await client.post("/ai/freelancer-chat", { message }, { timeout: 60000 });
+    return data;
+  },
+  async draftProposal(payload) {
+    const { data } = await client.post("/ai/proposal-draft", payload, { timeout: 60000 });
+    return data;
+  },
+  async improveProposal(payload) {
+    const { data } = await client.post("/ai/proposal-improve", payload, { timeout: 60000 });
+    return data;
+  },
+  async checkProjectFit(projectId) {
+    const { data } = await client.post("/ai/project-fit", { projectId }, { timeout: 60000 });
+    return data;
+  },
+
+  // Recruiter Hub
+  async getRecruiterDashboard() {
+    const { data } = await client.get("/dashboard/recruiter");
+    return data;
+  },
+  async updateApplicantStatus(internshipId, appId, payload) {
+    const { data } = await client.patch(`/internships/${internshipId}/applicants/${appId}/status`, payload);
+    return data;
+  },
+  async updateApplicantNotes(internshipId, appId, payload) {
+    const { data } = await client.patch(`/internships/${internshipId}/applicants/${appId}/notes`, payload);
+    return data;
+  },
+  async updateBidNotes(projectId, bidId, payload) {
+    const { data } = await client.patch(`/projects/${projectId}/bids/${bidId}/notes`, payload);
+    return data;
+  },
+  async listShortlists() {
+    const { data } = await client.get("/shortlists");
+    return data;
+  },
+  async getShortlist(id) {
+    const { data } = await client.get(`/shortlists/${id}`);
+    return data;
+  },
+  async createShortlist(payload) {
+    const { data } = await client.post("/shortlists", payload);
+    return data;
+  },
+  async deleteShortlist(id) {
+    const { data } = await client.delete(`/shortlists/${id}`);
+    return data;
+  },
+  async addToShortlist(id, candidateId) {
+    const { data } = await client.post(`/shortlists/${id}/entries`, { candidateId });
+    return data;
+  },
+  async removeFromShortlist(id, candidateId) {
+    const { data } = await client.delete(`/shortlists/${id}/entries/${candidateId}`);
+    return data;
+  },
+  async updateShortlistEntry(id, candidateId, payload) {
+    const { data } = await client.patch(`/shortlists/${id}/entries/${candidateId}`, payload);
+    return data;
+  },
+  async listInterviews() {
+    const { data } = await client.get("/interviews");
+    return data;
+  },
+  async createInterview(payload) {
+    const { data } = await client.post("/interviews", payload);
+    return data;
+  },
+  async updateInterview(id, payload) {
+    const { data } = await client.patch(`/interviews/${id}`, payload);
+    return data;
+  },
+  async searchTalent(params) {
+    const { data } = await client.get("/talent", { params });
+    return data;
+  },
+  async getPublicCompanyProfile(userId) {
+    const { data } = await client.get(`/profile/company/${userId}`);
+    return data;
+  },
+  async generateJobDescription(payload) {
+    const { data } = await client.post("/ai-recruiter/job-description", payload, { timeout: 60000 });
+    return data;
+  },
+  async explainCandidateMatch(payload) {
+    const { data } = await client.post("/ai-recruiter/explain-match", payload, { timeout: 60000 });
+    return data;
+  },
+  async getRecruiterChat() {
+    const { data } = await client.get("/ai-recruiter/chat");
+    return data;
+  },
+  async sendRecruiterChat(message) {
+    const { data } = await client.post("/ai-recruiter/chat", { message }, { timeout: 60000 });
+    return data;
+  },
 
   // Profile + dashboard
   async getProfile() {
@@ -178,6 +367,10 @@ export const api = {
   },
   async getDashboard() {
     const { data } = await client.get("/dashboard");
+    return data;
+  },
+  async getFreelancerDashboard() {
+    const { data } = await client.get("/dashboard/freelancer");
     return data;
   },
 

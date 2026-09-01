@@ -10,10 +10,10 @@ const router = express.Router();
 
 const signupSchema = z.object({
   role: z.enum(["student", "freelancer", "company"]),
-  name: z.string().min(2).max(80),
-  email: z.string().email().max(120),
-  password: z.string().min(6).max(100),
-  companyName: z.string().max(120).optional(),
+  name: z.string().trim().min(2).max(80),
+  email: z.string().trim().toLowerCase().email().max(120),
+  password: z.string().trim().min(6).max(100),
+  companyName: z.string().trim().max(120).optional(),
 });
 
 router.post("/signup", async (req, res, next) => {
@@ -42,6 +42,7 @@ router.post("/signup", async (req, res, next) => {
       user: {
         id: String(user._id),
         role: user.role,
+        plan: user.plan || "free",
         name: user.name,
         email: user.email,
         studentProfile: user.studentProfile,
@@ -54,8 +55,8 @@ router.post("/signup", async (req, res, next) => {
 });
 
 const loginSchema = z.object({
-  email: z.string().email().max(120),
-  password: z.string().min(1).max(100),
+  email: z.string().trim().toLowerCase().email().max(120),
+  password: z.string().trim().min(1).max(100),
 });
 
 router.post("/login", async (req, res, next) => {
@@ -78,6 +79,7 @@ router.post("/login", async (req, res, next) => {
       user: {
         id: String(user._id),
         role: user.role,
+        plan: user.plan || "free",
         name: user.name,
         email: user.email,
         studentProfile: user.studentProfile,
@@ -97,6 +99,7 @@ router.get("/me", requireAuth, async (req, res, next) => {
       user: {
         id: String(user._id),
         role: user.role,
+        plan: user.plan || "free",
         name: user.name,
         email: user.email,
         studentProfile: user.studentProfile,

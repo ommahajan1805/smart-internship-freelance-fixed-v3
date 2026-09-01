@@ -22,6 +22,13 @@ const resumeRoutes = require("./routes/resumes");
 const atsRoutes = require("./routes/ats");
 const aiRoutes = require("./routes/ai");
 const applicationRoutes = require("./routes/applications");
+const portfolioRoutes = require("./routes/portfolio");
+const contractRoutes = require("./routes/contracts");
+const shortlistRoutes = require("./routes/shortlists");
+const interviewRoutes = require("./routes/interviews");
+const talentRoutes = require("./routes/talent");
+const aiRecruiterRoutes = require("./routes/aiRecruiter");
+const billingRoutes = require("./routes/billing");
 
 // Builds the Express app + HTTP/socket server without starting to listen —
 // callers (server.js for real runs, tests for supertest) own that step.
@@ -61,6 +68,13 @@ function createApp() {
   app.use("/api/ats", atsRoutes);
   app.use("/api/ai", aiRoutes);
   app.use("/api/applications", applicationRoutes);
+  app.use("/api/portfolio", portfolioRoutes);
+  app.use("/api/contracts", contractRoutes);
+  app.use("/api/shortlists", shortlistRoutes);
+  app.use("/api/interviews", interviewRoutes);
+  app.use("/api/talent", talentRoutes);
+  app.use("/api/ai-recruiter", aiRecruiterRoutes);
+  app.use("/api/billing", billingRoutes);
 
   app.use(errorHandler);
 

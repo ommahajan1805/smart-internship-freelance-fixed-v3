@@ -6,6 +6,7 @@ import Resumes from "./student/Resumes";
 import ResumeEditor from "./student/ResumeEditor";
 import AtsChecker from "./student/AtsChecker";
 import CareerAssistant from "./student/CareerAssistant";
+import ProGate from "../../ui/ProGate";
 import StudentRecommended from "./student/Recommended";
 import StudentSkillGap from "./student/SkillGap";
 import StudentInternships from "./student/Internships";
@@ -16,6 +17,7 @@ import StudentNotifications from "./student/Notifications";
 import StudentChat from "./student/Chat";
 import Settings from "./student/Settings";
 import Applications from "./student/Applications";
+import ProposalEditor from "./freelancer/ProposalEditor";
 
 export default function StudentDashboard() {
   return (
@@ -51,11 +53,27 @@ export default function StudentDashboard() {
         <Route path="resumes" element={<Resumes />} />
         <Route path="resumes/edit/:id" element={<ResumeEditor />} />
         <Route path="ats-checker" element={<AtsChecker />} />
-        <Route path="career-assistant" element={<CareerAssistant />} />
+        <Route
+          path="career-assistant"
+          element={
+            <ProGate feature="AI Career Assistant">
+              <CareerAssistant />
+            </ProGate>
+          }
+        />
         <Route path="recommended" element={<StudentRecommended />} />
-        <Route path="skill-gap" element={<StudentSkillGap />} />
+        <Route
+          path="skill-gap"
+          element={
+            <ProGate feature="Skill Gap Analyzer">
+              <StudentSkillGap />
+            </ProGate>
+          }
+        />
         <Route path="internships" element={<StudentInternships />} />
         <Route path="projects" element={<StudentProjects />} />
+        <Route path="proposals/new/:projectId" element={<ProposalEditor />} />
+        <Route path="proposals/edit/:bidId" element={<ProposalEditor />} />
         <Route path="applications" element={<Applications />} />
         <Route path="assessments" element={<StudentAssessments />} />
         <Route path="bookmarks" element={<StudentBookmarks />} />

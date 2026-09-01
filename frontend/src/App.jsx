@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import HomePage from "./pages/Home";
 import LoginPage from "./pages/Login";
 import SignupPage from "./pages/Signup";
+import PublicPortfolio from "./pages/PublicPortfolio";
+import PublicCompanyProfile from "./pages/PublicCompanyProfile";
 import StudentDashboard from "./pages/dashboards/Student";
 import FreelancerDashboard from "./pages/dashboards/Freelancer";
 import CompanyDashboard from "./pages/dashboards/Company";
@@ -26,6 +28,8 @@ export default function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
+      <Route path="/portfolio/:userId" element={<PublicPortfolio />} />
+      <Route path="/companies/:userId" element={<PublicCompanyProfile />} />
 
       <Route
         path="/student/*"

@@ -13,7 +13,7 @@ async function requireAuth(req, res, next) {
     const payload = verifyToken(token, env.JWT_SECRET);
     const user = await User.findById(payload.sub).lean();
     if (!user) return res.status(401).json({ error: "UNAUTHORIZED" });
-    req.user = { id: String(user._id), role: user.role, email: user.email, name: user.name };
+    req.user = { id: String(user._id), role: user.role, plan: user.plan || "free", email: user.email, name: user.name };
     next();
   } catch (e) {
     return res.status(401).json({ error: "UNAUTHORIZED" });
@@ -32,7 +32,7 @@ async function optionalAuth(req, res, next) {
 
     const payload = verifyToken(token, env.JWT_SECRET);
     const user = await User.findById(payload.sub).lean();
-    if (user) req.user = { id: String(user._id), role: user.role, email: user.email, name: user.name };
+    if (user) req.user = { id: String(user._id), role: user.role, plan: user.plan || "free", email: user.email, name: user.name };
     next();
   } catch (e) {
     next();
@@ -48,5 +48,14 @@ function requireRole(roles) {
   };
 }
 
-module.exports = { requireAuth, optionalAuth, requireRole };
+/** Gates a route behind the Pro plan. Must run after requireAuth. */
+function requirePro(req, res, next) {
+  if (!req.user) return res.status(401).json({ error: "UNAUTHORIZED" });
+  if (req.user.plan !== "pro") {
+    return res.status(402).json({ error: "PRO_REQUIRED", message: "This feature requires a Pro plan." });
+  }
+  next();
+}
+
+module.exports = { requireAuth, optionalAuth, requireRole, requirePro };
 

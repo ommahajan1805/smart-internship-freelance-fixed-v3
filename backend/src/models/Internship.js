@@ -13,7 +13,7 @@ const internshipSchema = new Schema(
     skills: { type: [String], default: [] },
     category: { type: String, default: 'General' },
     description: { type: String, required: true },
-    status: { type: String, enum: ['open', 'closed'], default: 'open' },
+    status: { type: String, enum: ['draft', 'open', 'paused', 'closed'], default: 'open' },
     deadlineAt: { type: Date, default: null },
   },
   { timestamps: true }

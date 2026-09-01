@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Alert from "../../../ui/Alert";
 import { Field, Input, PrimaryButton, Textarea } from "../../../ui/Form";
 import { api } from "../../../utils/api";
@@ -20,7 +20,7 @@ function MatchBadge({ percent }) {
   );
 }
 
-function Row({ item, onBid, onMessage, saved, onToggleSave }) {
+function Row({ item, onBid, onMessage, saved, onToggleSave, basePath }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
@@ -69,10 +69,18 @@ function Row({ item, onBid, onMessage, saved, onToggleSave }) {
           </button>
           <button
             onClick={() => onBid(item)}
-            className="rounded-xl bg-accent-600 px-3 py-2 text-sm font-semibold text-white shadow-sm shadow-accent-600/20 hover:bg-accent-500"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
           >
-            Bid
+            Quick bid
           </button>
+          {basePath ? (
+            <Link
+              to={`${basePath}/proposals/new/${item._id}`}
+              className="rounded-xl bg-accent-600 px-3 py-2 text-sm font-semibold text-white shadow-sm shadow-accent-600/20 hover:bg-accent-500"
+            >
+              Write proposal
+            </Link>
+          ) : null}
         </div>
       </div>
     </div>
@@ -251,6 +259,7 @@ export default function StudentProjects() {
               onMessage={onMessage}
               saved={savedIds.has(String(it._id))}
               onToggleSave={onToggleSave}
+              basePath={user?.role === "freelancer" ? "/freelancer" : user?.role === "student" ? "/student" : null}
             />
           ))
         )}

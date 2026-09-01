@@ -7,6 +7,7 @@ import { useAuth } from "../../../state/auth";
 const TABS = [
   { id: "basics", label: "Basics" },
   { id: "preferences", label: "Preferences" },
+  { id: "freelance", label: "Freelance", freelancerOnly: true },
   { id: "education", label: "Education" },
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },
@@ -15,23 +16,35 @@ const TABS = [
 
 const EMPTY_PROFILE = {
   headline: "",
+  about: "",
   avatarUrl: "",
   phone: "",
   skills: [],
   location: "",
   portfolio: "",
+  website: "",
   github: "",
   linkedin: "",
   workMode: "any",
   expectedCompensation: "",
+  hourlyRate: "",
+  pricingType: "",
+  languages: [],
   availability: "",
   preferredRoles: [],
   preferredLocations: [],
+  preferredProjectTypes: [],
   education: [],
   experience: [],
   projects: [],
   certifications: [],
 };
+
+function normalizeProfile(sp) {
+  const merged = { ...EMPTY_PROFILE, ...sp };
+  if (merged.hourlyRate === null || merged.hourlyRate === undefined) merged.hourlyRate = "";
+  return merged;
+}
 
 function csv(list) {
   return (list || []).join(", ");
@@ -93,7 +106,7 @@ export default function StudentProfile() {
         const res = await api.getProfile();
         if (cancelled) return;
         setRole(res.role);
-        setProfile({ ...EMPTY_PROFILE, ...res.studentProfile });
+        setProfile(normalizeProfile(res.studentProfile));
       } catch (e) {
         if (!cancelled) setError(e.message || "Failed to load profile.");
       } finally {
@@ -130,8 +143,9 @@ export default function StudentProfile() {
     setToast("");
     setError("");
     try {
-      const res = await api.updateProfile(profile);
-      setProfile({ ...EMPTY_PROFILE, ...res.studentProfile });
+      const payload = { ...profile, hourlyRate: profile.hourlyRate === "" ? null : profile.hourlyRate };
+      const res = await api.updateProfile(payload);
+      setProfile(normalizeProfile(res.studentProfile));
       await refreshUser();
       setToast("Profile saved.");
       setTimeout(() => setToast(""), 3000);
@@ -169,7 +183,7 @@ export default function StudentProfile() {
       {error ? <div className="mt-4"><Alert tone="error">{error}</Alert></div> : null}
 
       <div className="mt-5 flex flex-wrap gap-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-900">
-        {TABS.map((t) => (
+        {TABS.filter((t) => !t.freelancerOnly || role === "freelancer").map((t) => (
           <button
             key={t.id}
             type="button"
@@ -216,6 +230,11 @@ export default function StudentProfile() {
             <Field label="Phone">
               <Input value={profile.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+91 98765 43210" />
             </Field>
+            <div className="md:col-span-2">
+              <Field label="About" hint="A short bio — shown on your public portfolio if you're a freelancer">
+                <Textarea value={profile.about} onChange={(e) => set("about", e.target.value)} rows={3} />
+              </Field>
+            </div>
             <Field label="Location">
               <Input value={profile.location} onChange={(e) => set("location", e.target.value)} placeholder="Bengaluru" />
             </Field>
@@ -236,6 +255,9 @@ export default function StudentProfile() {
             </Field>
             <Field label="Portfolio">
               <Input value={profile.portfolio} onChange={(e) => set("portfolio", e.target.value)} placeholder="https://..." />
+            </Field>
+            <Field label="Personal website">
+              <Input value={profile.website} onChange={(e) => set("website", e.target.value)} placeholder="https://..." />
             </Field>
             <Field label="GitHub">
               <Input value={profile.github} onChange={(e) => set("github", e.target.value)} placeholder="https://github.com/..." />
@@ -272,6 +294,50 @@ export default function StudentProfile() {
                 placeholder="Remote, Bengaluru"
               />
             </Field>
+            {role === "freelancer" ? (
+              <Field label="Preferred project types" hint="Comma-separated">
+                <Input
+                  value={csv(profile.preferredProjectTypes)}
+                  onChange={(e) => set("preferredProjectTypes", parseCsv(e.target.value))}
+                  placeholder="Web apps, Landing pages, API integrations"
+                />
+              </Field>
+            ) : null}
+          </div>
+        ) : null}
+
+        {tab === "freelance" && role === "freelancer" ? (
+          <div className="grid gap-3 md:grid-cols-2">
+            <Field label="Hourly rate (₹)">
+              <Input
+                type="number"
+                min={0}
+                value={profile.hourlyRate}
+                onChange={(e) => set("hourlyRate", e.target.value === "" ? "" : Number(e.target.value))}
+                placeholder="1500"
+              />
+            </Field>
+            <Field label="Pricing type">
+              <select
+                value={profile.pricingType}
+                onChange={(e) => set("pricingType", e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm outline-none focus:border-accent-400 focus:ring-2 focus:ring-accent-100 dark:border-slate-800 dark:bg-slate-950 dark:focus:border-accent-500 dark:focus:ring-accent-500/20"
+              >
+                <option value="">Not set</option>
+                <option value="hourly">Hourly</option>
+                <option value="fixed">Fixed price</option>
+                <option value="both">Both</option>
+              </select>
+            </Field>
+            <div className="md:col-span-2">
+              <Field label="Languages" hint="Comma-separated">
+                <Input
+                  value={csv(profile.languages)}
+                  onChange={(e) => set("languages", parseCsv(e.target.value))}
+                  placeholder="English, Hindi"
+                />
+              </Field>
+            </div>
           </div>
         ) : null}
 
